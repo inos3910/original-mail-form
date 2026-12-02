@@ -32,6 +32,7 @@ $lp = $values['lp'] ?? '';
 | omf_submission_accepted | action: receipt_id, form_id, mode | 非同期・並列の永続受付後。通常の再POSTでは重複を抑制するが、異常終了を跨ぐ厳密な1回保証はない |
 | omf_delivery_completed | action: receipt_id, form_id, reply状態, admin状態 | 非同期・並列の両通完了後、DB保存・既存外部連携後。中断時は未実行の可能性がある |
 | omf_operation_timing | action: operation, milliseconds(float), form_id | mail_reply/mail_admin/database/slack/sheets。本文・宛先・秘密情報を含めない |
+| omf_embed_post_types | filter: 投稿タイプ名の配列 | 本文設置（ブロック・ショートコード）・ページ検索・連携判定のたび。既定は公開投稿タイプから attachment・OMF自身・omf_db_* を除いたもの（post・pageを含む）。増減した結果を返す |
 | omf_extension_error | action: hook_name, receipt_id | 受付後の拡張処理の例外通知 |
 
 項目定義のフィルターは繰り返し実行される。外部APIを直接毎回呼ばずキャッシュし、確認→送信の間で選択値が変わらないようにする。非同期・並列のフックではセッションや画面出力を使用しない。受付IDを連携先の重複防止キーとして使う。

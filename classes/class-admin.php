@@ -1356,7 +1356,7 @@ class OMF_Admin
         $page_paths = array_values($this->get_form_page_paths($form->ID));
         if (!empty($page_paths)) {
           foreach ($page_paths as $path) {
-            $page = get_page_by_path($path);
+            $page = get_page_by_path($path, OBJECT, array_values((array)$post_types));
             if (empty($page) || (int)$current_post_id !== (int)$page->ID) {
               continue;
             }
@@ -2084,9 +2084,11 @@ class OMF_Admin
 
           $is_omf_form = false;
           $page_paths = array_values($this->get_form_page_paths($form->ID));
+          // 表示条件の投稿タイプで探す。未設定の旧フォームは従来どおり固定ページ。
+          $cond_types = array_values(array_filter((array) get_post_meta($form->ID, 'cf_omf_condition_post', true)));
           if (!empty($page_paths)) {
             foreach ($page_paths as $path) {
-              $page = get_page_by_path($path);
+              $page = get_page_by_path($path, OBJECT, $cond_types ?: 'page');
               if (empty($page) || (int)$current_post_id !== (int)$page->ID) {
                 continue;
               } else {

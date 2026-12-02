@@ -7,12 +7,26 @@ class OMF_Embed_Context
 {
   private static array $cache = [];
 
+  /** 本文へフォームを設置できる投稿タイプ。既定は公開タイプからOMF自身と添付を除いたもの。 */
+  public static function post_types(): array
+  {
+    $types = [];
+    foreach (array_keys(get_post_types(['public' => true])) as $type) {
+      if ($type === 'attachment' || $type === OMF_Config::NAME || str_starts_with($type, OMF_Config::DBDATA)) { continue; }
+      $types[] = $type;
+    }
+    $types = array_values(array_unique(array_merge(['post', 'page'], $types)));
+    $filtered = apply_filters('omf_embed_post_types', $types);
+    if (!is_array($filtered)) { return $types; }
+    return array_values(array_unique(array_filter($filtered, static fn($type) => is_string($type) && $type !== '')));
+  }
+
   public static function resolve(int $page_id): array
   {
     if (isset(self::$cache[$page_id])) { return self::$cache[$page_id]; }
     $result = ['present' => false, 'form' => null, 'error' => ''];
     $post = get_post($page_id);
-    if (!$post || !in_array($post->post_type, ['page', 'post'], true)) { return $result; }
+    if (!$post || !in_array($post->post_type, self::post_types(), true)) { return $result; }
     $found = []; $error = ''; $budget = 5000;
     self::scan(parse_blocks($post->post_content), [], false, $found, $error, $budget);
     $result['present'] = count($found) > 0;
@@ -76,7 +90,7 @@ class OMF_Embed_Context
   public static function active(): array
   {
     // REST・管理画面・配送ワーカーには本文の状態を持ち込まない。
-    if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST) || !is_singular(['post', 'page'])) { return []; }
+    if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST) || !is_singular() || !is_singular(self::post_types())) { return []; }
     return self::resolve((int) get_queried_object_id());
   }
 

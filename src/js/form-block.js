@@ -25,7 +25,7 @@ function Edit({ attributes, setAttributes, clientId }) {
     const editor = select('core/editor');
     const type = editor?.getCurrentPostType?.();
     const blocks = select('core/block-editor');
-    return (type && !['post', 'page'].includes(type)) || blocks.getBlockParents(clientId).some(id => blocks.getBlockName(id) === 'core/query');
+    return (type && !(window.omfEmbed?.postTypes || []).includes(type)) || blocks.getBlockParents(clientId).some(id => blocks.getBlockName(id) === 'core/query');
   }, [clientId]);
   useEffect(() => {
     let active = true;
