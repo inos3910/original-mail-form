@@ -618,6 +618,23 @@ async sendMail() {
 
 ## フィルターフック
 
+### 本文にフォームを設置できる投稿タイプの変更
+
+```
+/**
+ * 本文へのフォーム設置（ブロック・ショートコード）、ページ検索、連携判定の対象にする投稿タイプ
+ * 既定は公開されている投稿タイプ（添付ファイル・OMF自身・保存データ用を除く。post・pageを含む）
+ *
+ * @param Array $post_types 投稿タイプ名の配列
+ * @return Array 変更後の投稿タイプ名の配列
+ */
+add_filter('omf_embed_post_types', function ($post_types) {
+  return array_diff($post_types, ['naniwa_lp']); // 例）naniwa_lp を対象から外す
+});
+```
+
+独自投稿タイプの本文にブロックを置くには、その投稿タイプがブロックエディター（`show_in_rest` が有効）に対応している必要がある。
+
 ### 通知メール変更
 
 ```

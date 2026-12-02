@@ -30,6 +30,7 @@ class OMF_Embed
     $root = dirname(__DIR__);
     wp_register_script('omf-form-block', plugins_url('dist/js/form-block.js', __DIR__), ['wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-api-fetch'], (string) filemtime($root . '/dist/js/form-block.js'), true);
     wp_register_style('omf-form-block-editor', plugins_url('assets/form-block-editor.css', __DIR__), [], (string) filemtime($root . '/assets/form-block-editor.css'));
+    wp_add_inline_script('omf-form-block', 'window.omfEmbed = ' . wp_json_encode(['postTypes' => OMF_Embed_Context::post_types()]) . ';', 'before');
     register_block_type($root . '/blocks/form', ['render_callback' => [self::class, 'block']]);
     add_shortcode('original_mail_form', [self::class, 'shortcode']);
     add_shortcode('omf_render_form', [self::class, 'shortcode']);

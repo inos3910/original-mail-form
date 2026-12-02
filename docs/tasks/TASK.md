@@ -24,6 +24,7 @@
 | OMF-018 | P0 | 完了 | [秘密情報の暗号化保存と画面への非表示](secret-storage.md) | — |
 | OMF-019 | P1 | 完了 | [管理画面の操作結果の通知・CSV出力の画面遷移なし化](../review/admin-action-notices-20261008.md)（2026-10-08 作業分を develop へ統合。CSVのファイル名は OMF-015 の方式に統一） | — |
 | OMF-020 | P2 | 完了 | 配布用ファイルだけを集める npm スクリプト（`npm run package`：ビルド → `release/original-mail-form/` と ZIP を作成） | — |
+| OMF-021 | P1 | 完了 | 本文へのフォーム設置（ブロック・ショートコード）・ページ検索・連携メタボックスを、公開されている独自投稿タイプにも対応させる（対象はフィルター `omf_embed_post_types` で絞れる） | OMF-011 |
 
 レビュー: [2026-10-01](../review/complete/2026-10-01-rereview.md)
 
