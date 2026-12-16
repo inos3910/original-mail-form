@@ -7,7 +7,7 @@
  * Description: メールフォーム設定プラグイン（クラシックテーマ用）
  * Author: SHARESL
  * Author URI: https://sharesl.net/
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires at least: 6.9.9
  * Requires PHP: 8.0
  * License: GPL-2.0-or-later

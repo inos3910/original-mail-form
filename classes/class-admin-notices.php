@@ -16,6 +16,7 @@ class OMF_Admin_Notices
     add_filter('wp_redirect', [$this, 'settings_result'], 10, 2);
     add_filter('redirect_post_location', [$this, 'editor_result'], 20, 2);
     add_action('admin_notices', [$this, 'editor_notice']);
+    add_action('admin_notices', [self::class, 'storage_warning']);
   }
 
   private static function key(string $screen): string
@@ -99,5 +100,16 @@ class OMF_Admin_Notices
     if ($screen && $screen->base === 'post') {
       self::show('editor_' . absint($_GET['post'] ?? 0));
     }
+  }
+
+  /** 添付保存先が一時フォルダのとき、プラグインの管理画面で管理者に知らせる。使用は止めない。 */
+  public static function storage_warning(): void
+  {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== OMF_Config::NAME || !current_user_can('manage_options')) { return; }
+    // 設定の「一般」タブは画面内に同じ警告を表示するため重複させない。
+    if (($_GET['page'] ?? '') === 'omf_settings' && ($_GET['tab'] ?? 'general') === 'general') { return; }
+    $warning = OMF_Upload_Directory::inspect()['warning'];
+    if ($warning !== '') { echo '<div class="notice notice-warning" role="status"><p>' . esc_html($warning) . '</p></div>'; }
   }
 }

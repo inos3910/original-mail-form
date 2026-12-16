@@ -25,6 +25,7 @@
 .omf-upload-settings input { box-sizing: border-box; min-height: 44px; width: 100%; }
 .omf-upload-settings .button { min-height: 44px; padding: 6px 16px; white-space: normal; }
 .omf-upload-settings__error { color: var(--omf-upload-error); }
+.omf-upload-settings__warning { margin: 12px 0; padding: 8px 12px; border-left: 4px solid #dba617; background: #fcf9e8; }
 @media (max-width: 600px) {
   .omf-upload-settings { padding: 16px; }
   .omf-upload-settings dl { grid-template-columns: 1fr; gap: 4px; }

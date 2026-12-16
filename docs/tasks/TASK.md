@@ -25,6 +25,12 @@
 | OMF-019 | P1 | 完了 | [管理画面の操作結果の通知・CSV出力の画面遷移なし化](../review/admin-action-notices-20261008.md)（2026-10-08 作業分を develop へ統合。CSVのファイル名は OMF-015 の方式に統一） | — |
 | OMF-020 | P2 | 完了 | 配布用ファイルだけを集める npm スクリプト（`npm run package`：ビルド → `release/original-mail-form/` と ZIP を作成） | — |
 | OMF-021 | P1 | 完了 | 本文へのフォーム設置（ブロック・ショートコード）・ページ検索・連携メタボックスを、公開されている独自投稿タイプにも対応させる（対象はフィルター `omf_embed_post_types` で絞れる） | OMF-011 |
+| OMF-022 | P0 | 完了 | 添付保存先の候補から一時フォルダ（`get_temp_dir`・`upload_tmp_dir`・`sys_get_temp_dir`）を除外する（旧フォルダの引き継ぎ候補からも除外） | — |
+| OMF-023 | P0 | 完了 | 添付保存先の初期値を `wp-content/uploads/omf-private-{識別子16文字}/` にし、`.htaccess`・空の `index.php`・`README.txt` を置く | OMF-022 |
+| OMF-024 | P0 | 完了 | uploads内の保存先は作成時にHTTPで直接取得できないか確認し、取得できた・確認できない場合は保存せずエラーにする（自動で別の場所へ切り替えない） | OMF-023 |
+| OMF-025 | P1 | 完了 | 管理画面の保存先指定で、uploads配下はHTTP確認に通れば許可する（それ以外の公開領域は従来どおり拒否） | OMF-024 |
+| OMF-026 | P1 | 完了 | 保存済みの保存先が一時フォルダなら、設定画面とプラグインの管理画面で警告して再設定を促す（ファイルは自動移動しない） | OMF-022 |
+| OMF-027 | P1 | 完了 | プラグインのバージョンを 1.3.0 に上げ、仕様書 `docs/spec/private-attachments.md` を更新する | OMF-022〜026 |
 
 レビュー: [2026-10-01](../review/complete/2026-10-01-rereview.md)
 

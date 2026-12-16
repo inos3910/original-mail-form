@@ -2,7 +2,7 @@
 namespace Sharesl\Original\MailForm;
 if (!defined('ABSPATH')) { exit; }
 
-/** 管理者だけが添付保存先を確認・変更する。変更時にフォルダは作らない。 */
+/** 管理者だけが添付保存先を確認・変更する。uploads配下はその場で作成してWeb公開の確認を行う。 */
 class OMF_Upload_Settings
 {
   public function __construct()
@@ -32,7 +32,7 @@ class OMF_Upload_Settings
     if (is_link($path)) { throw new \RuntimeException('シンボリックリンクの保存先は切り替えできません。管理者が実体を確認してください。'); }
     if (!file_exists($path)) { return; }
     $entries = is_dir($path) && is_readable($path) ? scandir($path) : false;
-    if ($entries === false || array_diff($entries, ['.', '..', '.htaccess', 'web.config', 'README.txt']) !== []) {
+    if ($entries === false || array_diff($entries, ['.', '..', '.htaccess', 'index.php', 'web.config', 'README.txt']) !== []) {
       throw new \RuntimeException('保存先に添付または別のファイルが残っています。添付がある間は切り替えできません。ファイルは自動移動・削除しません。');
     }
   }
@@ -43,6 +43,7 @@ class OMF_Upload_Settings
     try {
       return OMF_Upload_Lock::run(static function () use ($value) {
         $value = trim($value);
+        OMF_Upload_Directory::prepare($value);
         $target = OMF_Upload_Directory::validate($value === '' ? OMF_Upload_Directory::suggested() : $value);
         if (!is_writable(is_dir($target) ? $target : dirname($target))) { throw new \RuntimeException('保存先に書き込めません。フォルダの権限を確認してください。'); }
         try { $current = OMF_Upload_Directory::selected(); }
@@ -55,9 +56,15 @@ class OMF_Upload_Settings
           self::assert_empty($current);
           self::assert_empty($target);
         }
+        // uploads配下だけ、フォルダを作ってWeb公開されないか確認する。失敗時は例外で、設定も保存しない。
+        $probe = OMF_Upload_Directory::requires_probe($target);
+        if ($probe) { OMF_Upload_Directory::provision($target, true); }
+        else { delete_option(OMF_Upload_Directory::VERIFIED); }
         update_option(OMF_Upload_Directory::OPTION, $target, false);
         if (get_option(OMF_Upload_Directory::OPTION) !== $target) { throw new \RuntimeException('保存先の設定を保存できませんでした。'); }
-        return '添付ファイルの保存先を設定しました。フォルダは添付の初回保存時に作成します。既存フォルダは移動・削除していません。';
+        return $probe
+          ? '添付ファイルの保存先を設定しました。フォルダを作成し、URLから直接取得できないことを確認しました。既存フォルダは移動・削除していません。'
+          : '添付ファイルの保存先を設定しました。フォルダは添付の初回保存時に作成します。既存フォルダは移動・削除していません。';
       });
     } catch (\RuntimeException $e) { return new \WP_Error('directory', $e->getMessage()); }
   }
